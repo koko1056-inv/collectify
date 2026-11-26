@@ -42,3 +42,24 @@ ios/App/DerivedData/
 ios/capacitor-cordova-ios-plugins/
 **/xcuserdata/
 *.xcuserstate
+
+# orca-job defaults
+node_modules/
+dist/
+build/
+out/
+.next/
+coverage/
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+logs/
+*.tgz
+tmp/
+*.tsbuildinfo
+*.pid
+.vercel/
