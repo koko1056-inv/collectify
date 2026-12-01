@@ -32,6 +32,18 @@
     <!-- SPA のため個別ページ(アイテム等)には別途 canonical を出していない（ボット向けは api/og.ts が担う）。
          ここはトップページ自体のカノニカル -->
     <link rel="canonical" href="https://collectify.jp/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Collectify",
+        "url": "https://collectify.jp/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web",
+        "description": "推しグッズの図鑑アプリ。アニメ・ゲーム・アイドルのグッズを登録して眺め、シリーズのコンプを目指し、ダブったグッズは交換に出せます。",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" }
+      }
+    </script>
 
     <!-- 画像（サムネ・Storage）と API の接続を先に張っておく。
          <img> は crossorigin なし、supabase-js の fetch は CORS なので接続が別になる。両方張る -->
