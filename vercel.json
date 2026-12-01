@@ -1,4 +1,17 @@
 {
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "collectify-main.vercel.app"
+        }
+      ],
+      "destination": "https://collectify.jp/$1",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -71,6 +84,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/sitemap-:part.xml",
+      "destination": "/api/sitemap?part=:part"
+    },
+    {
       "source": "/item/:id",
       "has": [
         {
@@ -113,6 +130,83 @@
         }
       ],
       "destination": "/api/og?type=post&id=:id"
+    },
+    {
+      "source": "/character/:tagId",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=character&id=:tagId"
+    },
+    {
+      "source": "/how-to-use",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=how-to-use"
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=privacy"
+    },
+    {
+      "source": "/terms",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=terms"
+    },
+    {
+      "source": "/tokushoho",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=tokushoho"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|sitemap|privacy|terms|tokushoho|legal|login|try|user/|explore|rooms/|room/|ai-work/|item/|character/|event/|ai-avatar/|how-to-use|invite/|admin|add-item|quick-add|me|edit-profile|messages|oshi|posts|item-posts|post/|search|trade|releases|collection|my-room|image-search|ai-rooms|matches|point-shop|spending|points).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=notfound"
     },
     {
       "source": "/((?!api/).*)",
