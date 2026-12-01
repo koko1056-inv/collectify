@@ -46,10 +46,7 @@ const CharacterPage = () => {
   useEffect(() => {
     if (!character) return;
     const prev = document.title;
-    document.title = t("characterPage.docTitle", {
-      name: character.name,
-      content: character.contentName ?? t("characterPage.noContent"),
-    });
+    document.title = t("characterPage.docTitle", { name: character.name });
     return () => {
       document.title = prev;
     };
@@ -91,6 +88,10 @@ const CharacterPage = () => {
                   {t("characterPage.kicker")}
                 </p>
                 <h1 className="mt-0.5 break-words text-xl font-bold leading-tight text-foreground">{character.name}</h1>
+                {/* 検索・AIからの流入を想定した短いリード文（ボット向けは api/og.ts の type=character が別途描く） */}
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {t("characterPage.lead", { name: character.name })}
+                </p>
                 {character.contentName && (
                   <Link
                     to={contentCatalogPath(character.contentName)}

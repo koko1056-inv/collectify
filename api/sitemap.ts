@@ -23,7 +23,19 @@ const CHUNK = 45000;
 const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || "https://collectify.jp").replace(/\/+$/, "");
 
 /** 固有 canonical を返す静的ページだけを載せる（ログイン画面 /login は除く） */
-const STATIC_PAGES = ["/", "/how-to-use", "/privacy", "/terms", "/tokushoho"];
+const STATIC_PAGES = [
+  "/",
+  "/how-to-use",
+  "/privacy",
+  "/terms",
+  "/tokushoho",
+  "/goods-apps",
+  "/trade-guide",
+  "/types/can-badge",
+  "/types/acrylic-stand",
+  "/types/trading-card",
+  "/types/plush",
+];
 
 type Row = { id: string; created_at: string };
 

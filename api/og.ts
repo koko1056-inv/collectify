@@ -8,7 +8,8 @@
  *
  *  - type=item      : グッズ。公開済みの official_items を直接読んで描く
  *  - type=character : キャラページ(/character/:tagId)。グッズ一覧の簡易スケルトン
- *  - type=how-to-use / privacy / terms / tokushoho : 固有の title・description・canonical を持つ静的ページ
+ *  - type=how-to-use / privacy / terms / tokushoho / goods-apps / trade-guide / types-* :
+ *      固有の title・description・canonical を持つ静的ページ（DOC_PAGES）
  *  - type=notfound  : アプリに存在しないパス（ボット向けに404を返す）
  *  - それ以外       : 既存の Edge Function(og-image) が組み立てたHTMLを、正しい Content-Type で中継する
  *
@@ -175,8 +176,9 @@ function characterHtml(
   const pageUrl = `${SITE_URL}${characterPath(character.id)}`;
   const redirectUrl = `${origin}${characterPath(character.id)}`;
   const content = character.contentName ? `${character.contentName}の` : "";
-  const title = `${character.name}のグッズ一覧｜${character.contentName ?? "キャラクター"} | Collectify`;
-  const description = `${content}「${character.name}」のグッズ一覧。持っている人・交換できる人がわかる、推しグッズの図鑑アプリ Collectify。`;
+  const title = `${character.name}のグッズ図鑑｜一覧・コンプ・交換 - Collectify`;
+  const description = `${content}「${character.name}」の公式系グッズを一覧にしています。持っている人・交換できる人がわかる、推しグッズの図鑑アプリ Collectify。販売そのものは公式・各店舗をご確認ください。`;
+  const lead = `${content}公開グッズをカタログから掲載しています。所持登録をすると、コンプ状況とダブが見えるようになります。販売そのものは公式・各店舗をご確認ください（Collectifyは公式の代わりではありません）。`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -205,8 +207,9 @@ function characterHtml(
   ${isBot ? "" : `<meta http-equiv="refresh" content="0; url=${esc(redirectUrl)}" />`}
 </head>
 <body>
-  <h1>${esc(character.name)}</h1>
-  ${character.contentName ? `<p><a href="${esc(SITE_URL + contentCatalogPath(character.contentName))}">${esc(character.contentName)}</a></p>` : ""}
+  <h1>${esc(character.name)}のグッズ図鑑</h1>
+  <p>${esc(lead)}</p>
+  ${character.contentName ? `<p><a href="${esc(SITE_URL + contentCatalogPath(character.contentName))}">${esc(character.contentName)}の他のグッズを見る</a></p>` : ""}
   ${
     items.length > 0
       ? `<ul>${items.map((it) => `<li><a href="${esc(SITE_URL + "/item/" + it.id)}">${esc(it.title)}</a></li>`).join("")}</ul>`
@@ -219,14 +222,151 @@ function characterHtml(
 
 // ───────────────────────────── 固有 canonical を返す静的ページ ─────────────────────────────
 
-const DOC_PAGES: Record<string, { path: string; title: string; description: string; heading: string; body: string }> = {
+interface DocPage {
+  path: string;
+  title: string;
+  description: string;
+  heading: string;
+  /** 見出し直下のリード文（複数段落可） */
+  body: string[];
+  /** リード文のあとに続く追加HTML（比較表・FAQ・手順など。esc済みの完成HTML文字列をここで組み立てる） */
+  extraHtml?: string;
+  jsonLd?: unknown;
+}
+
+
+/** FAQ の配列から <dl> と FAQPage の mainEntity を両方作る */
+function faqSection(faqs: { q: string; a: string }[]) {
+  const html = `<section><h2>よくある質問</h2><dl>${faqs
+    .map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`)
+    .join("")}</dl></section>`;
+  const mainEntity = faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  }));
+  return { html, mainEntity };
+}
+
+const GOODS_APPS_FAQS = [
+  {
+    q: "推し活のグッズ管理アプリとは？",
+    a: "持っているグッズ・欲しいグッズを記録し、コレクションの状況を把握するためのアプリです。写真を撮って残すだけのものから、公式カタログと連動してコンプ状況や交換まで扱うものまで幅があります。",
+  },
+  {
+    q: "ダブり買いを防ぐには？",
+    a: "買う前にアプリで所持状況を確認する習慣をつけることです。Collectifyは公式カタログから持っているグッズを登録するので、店頭でもすぐに所持状況を見返せます。",
+  },
+  {
+    q: "スプレッドシートやNotionと何が違う？",
+    a: "スプレッドシートやNotionは自由度が高い一方、グッズの一覧やコンプ状況の集計は自分で作り込む必要があります。Collectifyは公式カタログとひもづいているため、登録するとシリーズのコンプ状況やダブりが自動で見えます。",
+  },
+  {
+    q: "グッズ交換アプリ（ゆずもと等）の代わりになる？",
+    a: "いいえ。Collectifyは匿名配送の個人間取引所ではなく、コレクション管理と一体になった交換機能です。発送方法などはチャットで相談しながら進める、顔の見える交換を想定しています。",
+  },
+  {
+    q: "無料で使える範囲は？",
+    a: "基本的な登録・コレクション表示・コンプ確認・交換は無料でご利用いただけます。詳しい範囲はアプリ内の料金ページをご確認ください。",
+  },
+  {
+    q: "iPhone以外でも使える？",
+    a: "はい。CollectifyはWebブラウザで使えるため、iPhone・Android・PCなど端末を問わずアクセスできます。",
+  },
+  {
+    q: "どんなグッズに向く？",
+    a: "缶バッジ、アクリルスタンド、トレーディングカード、ぬいぐるみ、一番くじ、ガチャなど、公式に発売されているグッズ全般に向いています。",
+  },
+];
+
+/**
+ * 比較表に載せる項目。MeMory・COLLEMO は公開ストア情報だけでは詳細を確認できなかったため、
+ * 断定的な記述は避け、カテゴリとしての一般的な特徴にとどめている（ウマカンは公式の説明文で確認済み）。
+ * 「交換」「相場・デッキ管理」以外は、いずれのアプリも更新で変わりうるため脚注で明記する。
+ */
+const COMPARE_ROWS: { feature: string; cells: string[] }[] = [
+  {
+    feature: "グッズの登録方法",
+    cells: [
+      "写真・手入力が中心",
+      "写真・手入力が中心（タグや項目を自由に設定できる）",
+      "写真・手入力が中心",
+      "自分でセルに入力",
+      "公式カタログから選んで登録（手入力も可）",
+    ],
+  },
+  {
+    feature: "シリーズのコンプ確認",
+    cells: [
+      "一覧表示が中心",
+      "タグ・並べ替えでの一覧表示",
+      "一覧表示が中心",
+      "自分で数式を作る必要がある",
+      "シリーズ単位で自動集計・コンプ表示",
+    ],
+  },
+  {
+    feature: "ダブりの交換",
+    cells: [
+      "公開情報に記載なし",
+      "公開情報に記載なし",
+      "公開情報に記載なし",
+      "機能なし（自分で管理）",
+      "ダブりから交換に出せる",
+    ],
+  },
+  {
+    feature: "相場・デッキ管理",
+    cells: ["対象外", "対象外", "対象外", "対象外", "対象外（トレカは所持・交換向け）"],
+  },
+  {
+    feature: "利用環境",
+    cells: ["スマホアプリ", "スマホアプリ", "スマホアプリ", "Webブラウザ", "Webブラウザ（インストール不要）"],
+  },
+];
+const COMPARE_COLUMNS = ["MeMory", "ウマカン", "COLLEMO", "Notion・スプレッドシート", "Collectify"];
+
+function compareTableHtml(): string {
+  const head = `<tr><th scope="col">項目</th>${COMPARE_COLUMNS.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr>`;
+  const rows = COMPARE_ROWS.map(
+    (r) => `<tr><th scope="row">${esc(r.feature)}</th>${r.cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`
+  ).join("");
+  return (
+    `<section><h2>グッズ管理アプリの比較</h2>` +
+    `<table><thead>${head}</thead><tbody>${rows}</tbody></table>` +
+    `<p>比較表は各サービスの公式ストア掲載・公式サイトの説明に基づく、2026年時点の一般的な特徴の整理です。実際の仕様は変更されることがあるため、最新情報は各サービスの公式情報をご確認ください。</p>` +
+    `</section>`
+  );
+}
+
+const goodsAppsFaq = faqSection(GOODS_APPS_FAQS);
+
+const HOWTO_STEPS = [
+  { name: "グッズを入れる", text: "持っているグッズを登録します。写真を撮るとAIが名前・作品・値段を読み取って下書きにします。一覧から選んでシリーズまるごと登録することもできます。" },
+  { name: "眺める・整える", text: "集めたグッズをコレクション画面で一覧にします。作品で絞ったり、持ってる・ほしい・予約中で分けて見られます。" },
+  { name: "コンプを目指す", text: "シリーズやキャラのグッズが全部そろっているか、コンプ状況を確認します。" },
+  { name: "推しの部屋をつくる", text: "好きなグッズを選んで、自分だけの推しの部屋に飾ります。" },
+  { name: "ダブったグッズを交換する", text: "ダブったグッズは「交換に出す」、欲しいグッズは「ほしい」に登録すると、両方の条件が合う相手を探せます。" },
+  { name: "みんなの投稿を見る", text: "お題イベントへの参加や、同じグッズを持っている人・ほしい人の投稿を見て交流します。" },
+];
+
+const DOC_PAGES: Record<string, DocPage> = {
   "how-to-use": {
     path: "/how-to-use",
-    title: "使い方 | Collectify",
+    title: "Collectifyの使い方｜グッズを登録してコンプと交換まで",
     description:
-      "推しグッズの図鑑アプリ Collectify の使い方。グッズを登録して眺め、コンプを目指し、推しの部屋をつくり、ダブったグッズは交換に出し、みんなと交流する流れを紹介します。",
+      "カタログから探す、所持を付ける、欠品を見る、ダブを交換に出す、までの流れ。推しグッズの図鑑アプリ Collectify の使い方を紹介します。",
     heading: "Collectifyの使い方",
-    body: "グッズの登録 → コレクションを眺める → シリーズのコンプを目指す → 推しの部屋をつくる → ダブったグッズを交換する → みんなの投稿を見る、という流れで楽しめます。",
+    body: [
+      "グッズの登録 → コレクションを眺める → シリーズのコンプを目指す → 推しの部屋をつくる → ダブったグッズを交換する → みんなの投稿を見る、という流れで楽しめます。",
+    ],
+    extraHtml: `<section><h2>使い方の手順</h2><ol>${HOWTO_STEPS.map((s) => `<li><strong>${esc(s.name)}</strong> — ${esc(s.text)}</li>`).join("")}</ol></section>`,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      name: "Collectifyの使い方",
+      step: HOWTO_STEPS.map((s) => ({ "@type": "HowToStep", name: s.name, text: s.text })),
+    },
   },
   privacy: {
     path: "/privacy",
@@ -234,7 +374,9 @@ const DOC_PAGES: Record<string, { path: string; title: string; description: stri
     description:
       "Collectify のプライバシーポリシー。取得する情報、利用目的、第三者への提供、保存期間、ユーザーの権利について説明します。",
     heading: "プライバシーポリシー",
-    body: "Collectify で取り扱うユーザーの個人情報について、個人情報保護法をはじめとする各国の法令に従って定めたプライバシーポリシーです。詳しい内容はアプリ内でご確認いただけます。",
+    body: [
+      "Collectify で取り扱うユーザーの個人情報について、個人情報保護法をはじめとする各国の法令に従って定めたプライバシーポリシーです。詳しい内容はアプリ内でご確認いただけます。",
+    ],
   },
   terms: {
     path: "/terms",
@@ -242,28 +384,102 @@ const DOC_PAGES: Record<string, { path: string; title: string; description: stri
     description:
       "Collectify の利用規約。サービス内容、禁止事項、グッズ交換、ポイント・有料プランの利用条件などを定めています。",
     heading: "利用規約",
-    body: "推し活グッズの管理・交換アプリ「Collectify」の利用条件を定めた規約です。詳しい内容はアプリ内でご確認いただけます。",
+    body: ["推し活グッズの管理・交換アプリ「Collectify」の利用条件を定めた規約です。詳しい内容はアプリ内でご確認いただけます。"],
   },
   tokushoho: {
     path: "/tokushoho",
     title: "特定商取引法に基づく表記 | Collectify",
     description: "Collectify のポイント購入・有料プランについての、特定商取引法に基づく表記です。",
     heading: "特定商取引法に基づく表記",
-    body: "ポイントの購入・有料プランの販売条件（価格、お支払い方法、返品・キャンセルなど）についての表記です。詳しい内容はアプリ内でご確認いただけます。",
+    body: ["ポイントの購入・有料プランの販売条件（価格、お支払い方法、返品・キャンセルなど）についての表記です。詳しい内容はアプリ内でご確認いただけます。"],
+  },
+  "goods-apps": {
+    path: "/goods-apps",
+    title: "推し活グッズ管理アプリの選び方｜ダブり買い・コンプ・交換で比較",
+    description:
+      "写真だけの持ち物帳、予約・家計アプリ、相場付きトレカアプリとの違いを整理。公式カタログとコンプ管理、ダブの交換までやりたい人向けに Collectify の位置づけを説明します。",
+    heading: "推し活のグッズ管理アプリ、何を基準に選ぶ？",
+    body: [
+      "グッズ管理アプリは、かわいく並べるもの、予約と支払いを忘れないもの、相場を見るものに分かれます。Collectify は「公式のラインナップと自分の所持を突き合わせて、コンプと交換まで進める図鑑」です。",
+      "ポケモンカードなどの相場確認やデッキ管理が目的の方には向きません。Collectifyは推しのトレカ・フォトカードの所持管理と交換を対象にしています。",
+    ],
+    extraHtml:
+      compareTableHtml() +
+      `<section><h2>向いていない用途</h2><ul>` +
+      `<li>匿名配送のフリマ取引がしたい方（Collectifyはフリマではありません。<a href="${esc(SITE_URL + "/trade-guide")}">交換の仕組みはこちら</a>）</li>` +
+      `<li>ポケモンカードなどの相場確認・デッキ構築がしたい方（対象外です）</li>` +
+      `<li>ライブ予定の管理やうちわ作成がしたい方（Collectifyの機能ではありません）</li>` +
+      `</ul></section>` +
+      goodsAppsFaq.html,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: goodsAppsFaq.mainEntity,
+    },
+  },
+  "trade-guide": {
+    path: "/trade-guide",
+    title: "推しグッズの交換を、図鑑のダブから始める｜Collectify",
+    description:
+      "持っているものとダブを一覧にして、交換に出せます。匿名配送のフリマや、終了したゆずもとの代替ではなく、コレクション管理と一体になった交換です。",
+    heading: "ダブった推しグッズを、図鑑から交換に出す",
+    body: [
+      "Yahoo!フリマなどの匿名配送フリマは、知らない相手と個別に売買するサービスです。Collectifyの交換はコレクション管理から見つかったダブりを、相手とチャットで相談しながら進める機能で、匿名配送の取引所ではありません。",
+      "グッズ交換専用アプリ「ゆずもと」はサービスを終了しています。Collectifyは交換専用アプリではなく、グッズの図鑑機能と一体になった交換として使えます。",
+    ],
+    extraHtml: `<section><h2>交換の流れ</h2><ol>` +
+      `<li>グッズを登録すると、持っているもの・ダブったものが自動でわかります</li>` +
+      `<li>ダブったグッズを「交換に出す」、欲しいグッズを「ほしい」に登録します</li>` +
+      `<li>条件が合う相手が見つかったら、申し込む前にチャットで相談できます</li>` +
+      `<li>交換が決まったら「進行中」で発送・受け取りを報告します</li>` +
+      `</ol></section>`,
+  },
+  "types-can-badge": {
+    path: "/types/can-badge",
+    title: "缶バッジの所持と個数を管理する｜Collectify",
+    description: "缶バッジの所持・個数・ダブりを公式カタログから管理。コンプ状況の確認とダブりの交換ができます。",
+    heading: "缶バッジの管理と交換",
+    body: [
+      "一番くじやガチャで複数手に入りやすい缶バッジは、どれを何個持っているかが分かりにくくなりがちです。Collectifyは公式カタログから登録して所持数を管理でき、ダブった缶バッジは交換に出せます。",
+    ],
+  },
+  "types-acrylic-stand": {
+    path: "/types/acrylic-stand",
+    title: "アクリルスタンド（アクスタ）の管理と交換｜Collectify",
+    description: "アクスタの所持・コンプ状況を公式カタログから管理。ダブったアクスタは交換に出せます。",
+    heading: "アクリルスタンド（アクスタ）の管理と交換",
+    body: ["シリーズ展開の多いアクリルスタンドも、公式カタログからコンプ状況を確認できます。ダブったアクスタは交換に出せます。"],
+  },
+  "types-trading-card": {
+    path: "/types/trading-card",
+    title: "推しのトレカ・フォトカードの管理と交換｜Collectify",
+    description: "推しのトレカ・フォトカードの所持管理と交換。相場確認・デッキ管理アプリではありません。",
+    heading: "トレーディングカード・フォトカードの管理と交換",
+    body: [
+      "Collectifyは、ポケモンカードなどの相場確認やデッキ管理には対応していません。推しのトレカ・フォトカードの所持管理と、ダブったカードの交換を対象にしたアプリです。",
+    ],
+  },
+  "types-plush": {
+    path: "/types/plush",
+    title: "ぬいぐるみ（ぬい）の管理と交換｜Collectify",
+    description: "ぬいぐるみの所持・コンプ状況を公式カタログから管理。ダブったぬいは交換に出せます。",
+    heading: "ぬいぐるみ（ぬい）の管理と交換",
+    body: ["シリーズごとに展開されるぬいぐるみも、公式カタログからコンプ状況を確認できます。ダブったぬいは交換に出せます。"],
   },
 };
 
-function docHtml(doc: (typeof DOC_PAGES)[string]): string {
+function docHtml(doc: DocPage): string {
   const pageUrl = `${SITE_URL}${doc.path}`;
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
-  ${htmlHead({ title: doc.title, description: doc.description, canonical: pageUrl })}
+  ${htmlHead({ title: doc.title, description: doc.description, canonical: pageUrl, jsonLd: doc.jsonLd })}
   <meta property="og:type" content="website" />
 </head>
 <body>
   <h1>${esc(doc.heading)}</h1>
-  <p>${esc(doc.body)}</p>
+  ${doc.body.map((p) => `<p>${esc(p)}</p>`).join("")}
+  ${doc.extraHtml ?? ""}
   <p><a href="${esc(SITE_URL + "/")}">Collectify トップへ</a></p>
 </body>
 </html>`;
@@ -308,6 +524,15 @@ export default async function handler(req: any, res: any) {
       res.setHeader("content-type", "text/html; charset=utf-8");
       res.setHeader("cache-control", "public, s-maxage=3600, stale-while-revalidate=86400");
       res.end(docHtml(DOC_PAGES[type]));
+      return;
+    }
+
+    // /types/:slug のうち一覧に無いもの（未知の種類）はボット向けに404
+    if (type.startsWith("types-")) {
+      res.statusCode = 404;
+      res.setHeader("content-type", "text/html; charset=utf-8");
+      res.setHeader("cache-control", "public, s-maxage=600, stale-while-revalidate=86400");
+      res.end(notFoundHtml());
       return;
     }
 

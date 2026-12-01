@@ -437,6 +437,8 @@ export const screens = {
       ctaSub: "最初の1つを入れたら、ぼくがしっかりしまっておくね。",
       ctaAdd: "グッズを入れる",
       ctaRoom: "推しの部屋へ",
+      toGoodsApps: "他のグッズ管理アプリとの違い",
+      toTradeGuide: "グッズ交換の詳しい説明",
     },
   },
 
@@ -869,6 +871,8 @@ export const screens = {
       ctaSub: "Add your first item and I'll keep it safe.",
       ctaAdd: "Add goods",
       ctaRoom: "Open my room",
+      toGoodsApps: "How this differs from other goods apps",
+      toTradeGuide: "More about trading goods",
     },
   },
 } as const;

@@ -187,6 +187,39 @@
       "destination": "/api/og?type=tokushoho"
     },
     {
+      "source": "/goods-apps",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=goods-apps"
+    },
+    {
+      "source": "/trade-guide",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=trade-guide"
+    },
+    {
+      "source": "/types/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/api/og?type=types-:slug"
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -198,7 +231,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/((?!api/|sitemap|privacy|terms|tokushoho|legal|login|try|user/|explore|rooms/|room/|ai-work/|item/|character/|event/|ai-avatar/|how-to-use|invite/|admin|add-item|quick-add|me|edit-profile|messages|oshi|posts|item-posts|post/|search|trade|releases|collection|my-room|image-search|ai-rooms|matches|point-shop|spending|points).*)",
+      "source": "/((?!api/|sitemap|privacy|terms|tokushoho|legal|login|try|user/|explore|rooms/|room/|ai-work/|item/|character/|event/|ai-avatar/|how-to-use|goods-apps|trade-guide|types/|invite/|admin|add-item|quick-add|me|edit-profile|messages|oshi|posts|item-posts|post/|search|trade|releases|collection|my-room|image-search|ai-rooms|matches|point-shop|spending|points).*)",
       "has": [
         {
           "type": "header",
