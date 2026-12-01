@@ -187,7 +187,18 @@
       "destination": "/api/og?type=tokushoho"
     },
     {
-      "source": "/((?!api/|sitemap(-[^/]+)?\\.xml$|privacy$|terms$|tokushoho$|legal$|login$|try$|user/|explore|rooms/|room/|ai-work/|item/|character/|event/|ai-avatar/|how-to-use$|invite/|admin$|add-item$|quick-add$|me$|edit-profile$|messages$|oshi$|posts$|item-posts$|post/|search$|trade$|releases$|collection$|my-room$|image-search$|ai-rooms$|matches$|point-shop|spending$|points$|$).*)",
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawler|[Ss]pider|facebookexternalhit|line-poker|WhatsApp).*"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|sitemap|privacy|terms|tokushoho|legal|login|try|user/|explore|rooms/|room/|ai-work/|item/|character/|event/|ai-avatar/|how-to-use|invite/|admin|add-item|quick-add|me|edit-profile|messages|oshi|posts|item-posts|post/|search|trade|releases|collection|my-room|image-search|ai-rooms|matches|point-shop|spending|points).*)",
       "has": [
         {
           "type": "header",
