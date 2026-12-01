@@ -122,6 +122,9 @@ const PointShop = lazy(() => import("./pages/PointShop").catch(() => ({ default:
 const PointsEarn = lazy(() => import("./pages/PointsEarn").catch(() => ({ default: () => <div>Error loading page</div> })));
 const Spending = lazy(() => import("./pages/Spending").catch(() => ({ default: () => <div>Error loading page</div> })));
 const HowToUse = lazy(() => import("./pages/HowToUse").catch(() => ({ default: () => <div>Error loading page</div> })));
+const GoodsApps = lazy(() => import("./pages/GoodsApps").catch(() => ({ default: () => <div>Error loading page</div> })));
+const TradeGuide = lazy(() => import("./pages/TradeGuide").catch(() => ({ default: () => <div>Error loading page</div> })));
+const GoodsTypePage = lazy(() => import("./pages/GoodsTypePage").catch(() => ({ default: () => <div>Error loading page</div> })));
 const ImageSearch = lazy(() => import("./pages/ImageSearch").catch(() => ({ default: () => <div>Error loading page</div> })));
 const AiRooms = lazy(() => import("./pages/AiRooms").catch(() => ({ default: () => <div>Error loading page</div> })));
 const InviteRedirect = lazy(() => import("./pages/InviteRedirect").catch(() => ({ default: () => <div>Error loading page</div> })));
@@ -221,6 +224,10 @@ const App: React.FC = () => {
                       <Route path="/event/:id" element={<EventPage />} />
                       <Route path="/ai-avatar/:id" element={<AiAvatarDetail />} />
                       <Route path="/how-to-use" element={<HowToUse />} />
+                      {/* 検索エンジン・AI向けの比較・説明LP（AEO）。ログイン不要 */}
+                      <Route path="/goods-apps" element={<GoodsApps />} />
+                      <Route path="/trade-guide" element={<TradeGuide />} />
+                      <Route path="/types/:slug" element={<GoodsTypePage />} />
                       <Route path="/invite/:code" element={<InviteRedirect />} />
                       {/* Protected routes — require authentication */}
                       <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><Admin /></ProtectedRoute>} />

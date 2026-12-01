@@ -68,7 +68,25 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <!--
+      React が描画するまでの、検索エンジン・AI向けのフォールバック本文。
+      JS を実行するアクセスでは root.render() が即座にこの中身を書き換える
+      （root.render() は #root の中身を丸ごと置き換えるため、人には一瞬しか見えない）。
+      JS を実行しないクローラー向けに、空の <div id="root"></div> だけにしないためのもの。
+    -->
+    <div id="root">
+      <h1>推しグッズの図鑑アプリ Collectify</h1>
+      <p>
+        缶バッジ・アクスタ・トレカなどの推しグッズを図鑑として記録。公式カタログから探して「持ってたっけ？」をなくし、
+        シリーズのコンプとダブの交換まで。Webで使えます。
+      </p>
+      <nav>
+        <a href="/goods-apps">グッズ管理アプリの選び方</a>
+        <a href="/trade-guide">グッズの交換について</a>
+        <a href="/how-to-use">使い方</a>
+        <a href="/login">ログイン</a>
+      </nav>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -217,6 +217,18 @@ export default function HowToUse() {
             </div>
           </section>
 
+          {/* 他のアプリとの違い・交換の詳しい説明への案内（検索・AIからの流入にも使うページ） */}
+          <section className="flex flex-wrap justify-center gap-2 text-sm">
+            <Button variant="link" className="h-auto gap-1 px-0" onClick={() => navigate("/goods-apps")}>
+              {t("screens.howToUse.toGoodsApps")}
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Button variant="link" className="h-auto gap-1 px-0" onClick={() => navigate("/trade-guide")}>
+              {t("screens.howToUse.toTradeGuide")}
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </section>
+
           {/* さいごに */}
           <section className="flex flex-col items-center gap-3 pb-6 text-center">
             <Pocke pose="celebrate" height={140} loading="lazy" />

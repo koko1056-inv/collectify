@@ -16,3 +16,7 @@ Disallow: /image-search
 
 # グッズの公開ページ(/item/:id)は /api/sitemap が全件列挙する
 Sitemap: https://collectify.jp/sitemap.xml
+
+# AI向けの短い自己紹介（何をするアプリか・向く人/向かない人・対象グッズ）
+# https://llmstxt.org/
+# llms.txt: https://collectify.jp/llms.txt
