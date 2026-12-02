@@ -16,6 +16,7 @@ import { PockeCheerHost } from "@/components/pocke/PockeCheerHost";
 import { PockeLoadHost } from "@/components/pocke/PockeLoadHost";
 import { shouldRetryQuery, queryRetryDelay } from "@/utils/queryRetry";
 import { PockeCompletionHost } from "@/components/pocke/PockeCompletionHost";
+import { PockeLoadingHost } from "@/components/pocke/PockeLoadingHost";
 import { DailyRingHost } from "@/components/daily/DailyRingHost";
 import { DailyLoginRewardHost } from "@/components/daily/DailyLoginRewardHost";
 import { SubscriptionPointsHost } from "@/components/premium/SubscriptionPointsHost";
@@ -262,6 +263,8 @@ const App: React.FC = () => {
                   <PockeLoadHost />
                   {/* 作品・シリーズがそろった瞬間のお祝い */}
                   <PockeCompletionHost />
+                  {/* 読み込みが長引いたときだけ、画面のすみで考え中のポッケを出す */}
+                  <PockeLoadingHost />
                   <DailyRingHost />
                   <DailyLoginRewardHost />
                   {/* サブスクの毎月のポイント（契約中の人だけ。開いたときに受け取る） */}
