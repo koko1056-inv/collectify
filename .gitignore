@@ -42,3 +42,4 @@ ios/App/DerivedData/
 ios/capacitor-cordova-ios-plugins/
 **/xcuserdata/
 *.xcuserstate
+.wrangler/

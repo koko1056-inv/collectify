@@ -1,0 +1,14 @@
+{
+	"name": "collectify-main",
+	"compatibility_date": "2026-12-02",
+	"main": "workers/collectify-worker.js",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": true
+	},
+	"vars": {
+		"SITE_URL": "https://collectify.jp"
+	}
+}
